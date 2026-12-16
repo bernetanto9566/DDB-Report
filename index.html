@@ -22,7 +22,7 @@
 const processes=['Blocking','Generator','Polisher','Laser','Teco','Hard coat','ARC','MEI'];
 const defaults={Blocking:{capacity:4320,target:3255,fpy:98,perPerson:180,required:6},Generator:{capacity:3255,target:3255,fpy:98,perPerson:150,required:6},Polisher:{capacity:3840,target:3255,fpy:98,perPerson:192,required:12},Laser:{capacity:2400,target:2300,fpy:98,perPerson:120,required:3},Teco:{capacity:2400,target:1800,fpy:98,perPerson:120,required:2},'Hard coat':{capacity:5040,target:3255,fpy:98,perPerson:46,required:12},ARC:{capacity:2268,target:2268,fpy:98,perPerson:95,required:6},MEI:{capacity:900,target:800,fpy:98,perPerson:50,required:3}};
 const buckets=['D+1','D+2','D+3','D+4','> D5'];
-let standards=JSON.parse(localStorage.getItem('ddb_standards')||'null')||structuredClone(defaults);
+let savedStandards=JSON.parse(localStorage.getItem('ddb_standards')||'null')||{};let standards=Object.fromEntries(processes.map(n=>[n,{...defaults[n],...(savedStandards[n]||{})}]));
 let dateInput=document.getElementById('reportDate');dateInput.value=new Date().toISOString().slice(0,10);
 let report={};let currentDate=()=>dateInput.value;let key=()=> 'ddb_report_'+currentDate();
 function blank(){let p={};processes.forEach(n=>p[n]={output:0,planned:0,downtime:0,total:0,good:0,available:0,reason:''});return {p,tat:Object.fromEntries(buckets.map(x=>[x,0])),aging:Object.fromEntries(buckets.slice(1).map(x=>[x,0])),arcBilling:0,nonArcBilling:0}}
