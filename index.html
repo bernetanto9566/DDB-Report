@@ -33,7 +33,7 @@ function blank(){let p={};processes.forEach(n=>p[n]={output:0,planned:0,downtime
 function dateForBucket(bucket){let days=Number(String(bucket).replace(/[^0-9]/g,''))||0;let d=new Date(currentDate()+'T12:00:00');d.setDate(d.getDate()-days);return d.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'})}function load(){report=JSON.parse(localStorage.getItem(key())||'null')||blank();if(report.tat&&report.tat["> D5"]!==undefined&&report.tat["D+5"]===undefined){report.tat["D+5"]=report.tat["> D5"];delete report.tat["> D5"]}document.getElementById('masterDateLabel').textContent='Master Date: '+new Date(currentDate()+'T12:00:00').toLocaleDateString('en-GB');renderAll()}
 function save(){localStorage.setItem(key(),JSON.stringify(report));localStorage.setItem('ddb_standards',JSON.stringify(standards));toast('Daily report saved for '+currentDate())}
 function val(v){return Number(v)||0}function pct(a,b){return b>0?a/b*100:0}function fmt(n,d=1){return (Number(n)||0).toFixed(d)+'%'}function money(n){return '₹'+val(n).toLocaleString('en-IN',{maximumFractionDigits:2})}
-function oee(n){let x=report.p[n],man=val(x.available),target=val(standards[n].oeeTarget);return man&&target?calcOutput(n)/(target*man)*100:0}
+function oee(n){let x=report.p[n],man=val(x.available),target=val(standards[n].oeeTarget);return man&&target?calcOutput(n)/(target*man):0}
 function util(n){return pct(calcOutput(n),standards[n].target||standards[n].capacity)}
 function fpy(n){let x=report.p[n],out=calcOutput(n),rework=n==='Polisher'?val(x.rework):0;return pct(out,out+val(x.rejection)+rework)}
 function status(v,t){return '<span class="status '+(v>=t?'good':v>=t*.85?'warn':'bad')+'">'+(v>=t?'On target':v>=t*.85?'Watch':'Below target')+'</span>'}
