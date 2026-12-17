@@ -25,7 +25,7 @@ const defaults={Blocking:{capacity:4320,target:3255,fpy:98,perPerson:180,require
 const buckets=['D+1','D+2','D+3','D+4','D+5'];
 const outputBreakdown={"Blocking":["B1","B2","B3"],"Generator":["G1","G2","G3","G4","G5","G6"],"Polisher":["P1","P2","P3","P4","P5"],"Laser":["L1","L2"],"Teco":["T1","T2"],"ARC":["VTC","ORION"]};
 const outputFormulas={"Blocking":"B1+B2+B3","Generator":"G3+G4+G5+G6","Polisher":"P1+P2+P3+P4+P5","Laser":"L1-L2","Teco":"T1-T2","ARC":"VTC+ORION"};
-function calcOutput(n){if(!outputFormulas[n])return val(report.p[n].output);let b=report.breakdown?.[n]||{};return outputFormulas[n].split(/([+-])/).reduce((acc,t,i)=>i===0?val(b[t]):t==='+'?acc+val(b[outputFormulas[n].split(/[+-]/)[i]]):acc-val(b[outputFormulas[n].split(/[+-]/)[i]]),0)}
+function calcOutput(n){if(!outputFormulas[n])return val(report.p[n].output);let b=report.breakdown?.[n]||{},terms=outputFormulas[n].match(/[+-]?[^+-]+/g)||[];return terms.reduce((sum,t)=>sum+(t[0]==='-'?-1:1)*val(b[t.replace(/^[+-]/,'')]),0)}
 let savedStandards=JSON.parse(localStorage.getItem('ddb_standards')||'null')||{};let standards=Object.fromEntries(processes.map(n=>[n,{...defaults[n],...(savedStandards[n]||{})}]));
 let dateInput=document.getElementById('reportDate');const localToday=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};dateInput.value=localToday();
 let report={};let currentDate=()=>dateInput.value;let key=()=> 'ddb_report_'+currentDate();
